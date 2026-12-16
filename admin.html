@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Æ STORE - Admin</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.admin-box{background:white;margin:20px;padding:20px;border-radius:15px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:13px}
+th{background:#131921;color:white}
+</style>
+</head>
+<body>
+
+<header><b>Æ <span>STORE</span></b><b>ADMIN</b></header>
+
+<div class="admin-box" id="loginBox">
+  <h2>Seller Login</h2>
+  <input id="pass" type="password" placeholder="Admin Password" style="width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:10px">
+  <button onclick="login()">Login</button>
+  <p>Demo password: <b>1234</b> - change it later</p>
+</div>
+
+<div class="admin-box" id="ordersBox" style="display:none">
+  <h2>All Orders - Æ STORE</h2>
+  <p>Total Orders: <b id="totalOrders">0</b> | Total Sales: <b id="totalSales">0 EGP</b></p>
+  <button onclick="loadOrders()">Refresh Orders 🔄</button>
+  <table>
+    <thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Address</th><th>Products</th><th>Total</th></tr></thead>
+    <tbody id="orders"></tbody>
+  </table>
+</div>
+
+<script>
+function login(){
+  if(document.getElementById('pass').value=="1234"){
+    document.getElementById('loginBox').style.display="none";
+    document.getElementById('ordersBox').style.display="block";
+    loadOrders();
+  } else { alert("Wrong password bro"); }
+}
+function loadOrders(){
+  let SHEET_URL="YOUR_SHEET_WEB_APP_URL_HERE";
+  // This needs doGet in Apps Script - see below
+  fetch(SHEET_URL)
+  .then(r=>r.json())
+  .then(data=>{
+    let html="";
+    let total=0;
+    data.forEach(o=>{
+      html+=`<tr><td>${o[0]}</td><td>${o[1]}</td><td>${o[2]}</td><td>${o[3]}</td><td>${o[4]}</td><td>${o[5]} EGP</td></tr>`;
+      total+=Number(o[5]||0);
+    });
+    document.getElementById('orders').innerHTML=html||"<tr><td colspan='6'>No orders yet</td></tr>";
+    document.getElementById('totalOrders').innerText=data.length;
+    document.getElementById('totalSales').innerText=total+" EGP";
+  })
+  .catch(()=>{document.getElementById('orders').innerHTML="<tr><td colspan='6'>Connect your Sheet URL first, or open Sheet directly</td></tr>";});
+}
+</script>
+</body>
+</html>
